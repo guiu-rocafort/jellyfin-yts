@@ -12,6 +12,7 @@ Requires Jellyfin **12.1** and a qBittorrent instance with the WebUI enabled.
 ## Features
 
 - Search YTS by title from a dashboard page and start a download with one click.
+- Search YIFY Subtitles for any search result and install a subtitle next to the movie in your library.
 - Torrents go to qBittorrent under a dedicated category, so they never mix with your other torrents.
 - Finished downloads are hardlinked (or copied/moved) into your library as `Title (Year)/`,
   subtitles included, and a library scan is triggered — no manual file moving.

@@ -21,6 +21,18 @@ Most problems leave a message in the Jellyfin log. Open **Dashboard → Logs**, 
   mirror `https://movies-api.accel.li/api/v2` and try again.
 - Try a shorter or different spelling of the title.
 
+## Subtitle search fails or finds nothing
+
+- **"Could not reach YIFY Subtitles" / HTTP errors.** The site may be down or blocked on your
+  network. Change *YIFY Subtitles base URL* in Settings to a working mirror.
+- **"No subtitles found for this movie".** YIFY Subtitles has no entry for that IMDb id. Try a
+  different YTS result, or search for the subtitle manually.
+- **Subtitle download says "Set the destination library folder…".** Configure the library folder
+  in Settings first; subtitles are written next to the movie in that folder.
+- **The subtitle file is not picked up.** Check that the movie has been imported so the folder
+  exists, and run **Dashboard → Scheduled Tasks → Scan Media Library**. Subtitle files are named
+  `<video name>.<language>.srt` (or `Title (Year).<language>.srt` if the video is not there yet).
+
 ## Download is stuck in "Downloading"
 
 - Check the torrent in qBittorrent (in the `jellyfin-imports` category, or your configured

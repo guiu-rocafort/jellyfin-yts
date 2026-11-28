@@ -9,6 +9,9 @@ The plugin targets Jellyfin **12.1** (`net10.0`, `targetAbi` 12.1.0.0).
 | `Jellyfin.Plugin.YtsTorrents/Downloads/DownloadCoordinator.cs` | Orchestration: start downloads, poll qBittorrent, import finished files |
 | `Jellyfin.Plugin.YtsTorrents/QBittorrent/QBittorrentClient.cs` | qBittorrent WebUI API client |
 | `Jellyfin.Plugin.YtsTorrents/Yts/YtsClient.cs` | YTS API client |
+| `Jellyfin.Plugin.YtsTorrents/Subtitles/YifySubtitlesClient.cs` | YIFY Subtitles HTML client (search and download) |
+| `Jellyfin.Plugin.YtsTorrents/Subtitles/SubtitleService.cs` | Resolves a YTS movie to subtitles and installs the chosen one |
+| `Jellyfin.Plugin.YtsTorrents/Subtitles/SubtitleInstaller.cs` | Writes a subtitle next to the movie with Jellyfin naming |
 | `Jellyfin.Plugin.YtsTorrents/Api/YtsTorrentsController.cs` | REST endpoints under `/Plugins/YtsTorrents` (admin only) |
 | `Jellyfin.Plugin.YtsTorrents/Tasks/PollDownloadsTask.cs` | Scheduled task that drives polling/importing |
 | `Jellyfin.Plugin.YtsTorrents/Configuration/configPage.html` | Settings page |

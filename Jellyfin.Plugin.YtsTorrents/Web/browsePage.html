@@ -61,6 +61,27 @@
                 </div>
             </div>
         </div>
+
+        <!-- Subtitles modal: opened from the per-movie "Subtitles" button in the search results. -->
+        <div id="YtsSubtitlesModalBackdrop" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 10000; align-items: center; justify-content: center; padding: 1em;">
+            <div id="YtsSubtitlesModalBox" style="background: #101010; border-radius: 6px; padding: 1.5em; max-width: 900px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: 0 4px 24px rgba(0,0,0,0.5);">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 1em; margin-bottom: 1em;">
+                    <h2 id="YtsSubtitlesTitle" style="margin: 0;">Subtitles</h2>
+                    <button is="emby-button" type="button" id="CloseSubtitlesModalButton" class="raised emby-button" style="min-width: auto;">
+                        <span>Close</span>
+                    </button>
+                </div>
+
+                <div id="YtsSubtitleControls" class="yts-subtitle-controls" style="display: none;">
+                    <label for="YtsSubtitleLanguageFilter">Language</label>
+                    <select id="YtsSubtitleLanguageFilter">
+                    </select>
+                </div>
+
+                <div id="YtsSubtitlesInfo"></div>
+                <div id="YtsSubtitlesList"></div>
+            </div>
+        </div>
         <!-- This <script> MUST be a descendant of the div[data-role="page"] above, not a sibling after
              it: Jellyfin's viewContainer.js parseHtml() extracts only that div (via
              wrapper.querySelector('div[data-role="page"]')) when loading this page, so anything
@@ -234,6 +255,58 @@
             }
             .yts-confirmation-overlay.yts-active {
                 display: block;
+            }
+            .yts-movie-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+            }
+            .yts-movie-header h4 {
+                margin: 0;
+            }
+            .yts-subtitles-btn {
+                width: auto !important;
+                min-width: auto !important;
+                white-space: nowrap;
+            }
+            .yts-subtitle-controls {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .yts-subtitle-controls select {
+                max-width: 260px;
+                padding: 6px 8px;
+                border-radius: 4px;
+                border: 1px solid #333;
+                background-color: #1a1a1a;
+                color: #ffffff;
+            }
+            .yts-language-badge {
+                display: inline-block;
+                padding: 2px 8px;
+                border-radius: 3px;
+                font-size: 0.8em;
+                font-weight: 600;
+                white-space: nowrap;
+                background-color: rgba(0, 164, 220, 0.25);
+                color: #00b4ff;
+            }
+            .yts-subtitle-release {
+                font-size: 0.85em;
+                color: #b0b0b0;
+                word-break: break-word;
+            }
+            .yts-subtitle-rating {
+                color: #ffc107;
+                white-space: nowrap;
+            }
+            .yts-install-subtitle-btn {
+                width: auto !important;
+                min-width: auto !important;
+                white-space: nowrap;
             }
             /* Downloads table row spacing improvements */
             #YtsDownloadsList .detailTable {
@@ -412,8 +485,16 @@
                             '</tr>';
                     }).join('');
 
+                    var subtitlesButton = '<button is="emby-button" class="raised emby-button yts-subtitles-btn" ' +
+                        'data-movie-id="' + escapeHtml(movie.MovieId) + '" ' +
+                        'data-movie-title="' + escapeHtml(movie.Title) + '" ' +
+                        'data-year="' + escapeHtml(movie.Year) + '"><span>Subtitles</span></button>';
+
                     return '<div class="yts-movie">' +
+                        '<div class="yts-movie-header">' +
                         '<h4>' + escapeHtml(movie.Title) + ' (' + escapeHtml(movie.Year) + ') &ndash; ' + escapeHtml(movie.Rating) + '/10</h4>' +
+                        subtitlesButton +
+                        '</div>' +
                         '<table class="detailTable"><thead><tr><th>Torrent</th><th></th></tr></thead>' +
                         '<tbody>' + rows + '</tbody></table>' +
                         '</div>';
@@ -441,6 +522,15 @@
                         );
                     });
                 });
+
+                container.querySelectorAll('.yts-subtitles-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        openSubtitlesModal(
+                            btn.getAttribute('data-movie-id'),
+                            btn.getAttribute('data-movie-title'),
+                            btn.getAttribute('data-year'));
+                    });
+                });
             }
 
             function startDownload(movieId, hash, movieTitle, quality) {
@@ -456,6 +546,150 @@
                     var errorMsg = err && err.statusText ? err.statusText : 'unknown error';
                     showToast('Could not start download: ' + errorMsg, 'error');
                 });
+            }
+
+            // Subtitle search/install state. Kept in module scope so the language filter and the
+            // per-row install buttons can re-render without re-fetching from the server.
+            var subtitlesMovieId = null;
+            var subtitlesResult = null;
+
+            function subtitlesUrl(movieId) {
+                return ApiClient.getUrl('Plugins/YtsTorrents/Subtitles', { movieId: movieId });
+            }
+
+            function openSubtitlesModal(movieId, movieTitle, year) {
+                subtitlesMovieId = parseInt(movieId, 10);
+                subtitlesResult = null;
+
+                document.querySelector('#YtsSubtitlesTitle').textContent =
+                    'Subtitles - ' + movieTitle + ' (' + year + ')';
+                document.querySelector('#YtsSubtitleControls').style.display = 'none';
+                document.querySelector('#YtsSubtitlesInfo').innerHTML =
+                    '<div class="yts-results-info"><span class="yts-loading-spinner"></span>Searching subtitles...</div>';
+                document.querySelector('#YtsSubtitlesList').innerHTML = '';
+                document.querySelector('#YtsSubtitlesModalBackdrop').style.display = 'flex';
+
+                ApiClient.ajax({
+                    url: subtitlesUrl(subtitlesMovieId),
+                    type: 'GET',
+                    dataType: 'json'
+                }).then(function (result) {
+                    renderSubtitles(result);
+                }).catch(function (err) {
+                    var errorMsg = err && err.statusText ? err.statusText : 'unknown error';
+                    document.querySelector('#YtsSubtitlesInfo').innerHTML = '';
+                    document.querySelector('#YtsSubtitlesList').innerHTML =
+                        '<p style="color: #ff6b6b;">Subtitle search failed: ' + escapeHtml(errorMsg) + '</p>';
+                });
+            }
+
+            function renderSubtitles(result) {
+                subtitlesResult = result || { Subtitles: [] };
+
+                var subtitles = subtitlesResult.Subtitles || [];
+                var infoContainer = document.querySelector('#YtsSubtitlesInfo');
+                var listContainer = document.querySelector('#YtsSubtitlesList');
+                var controls = document.querySelector('#YtsSubtitleControls');
+
+                if (subtitles.length === 0) {
+                    infoContainer.innerHTML = '';
+                    controls.style.display = 'none';
+                    listContainer.innerHTML = '<p>No subtitles found for this movie.</p>';
+                    return;
+                }
+
+                infoContainer.innerHTML = '<div class="yts-results-info">Found ' + subtitles.length +
+                    ' subtitle' + (subtitles.length === 1 ? '' : 's') +
+                    ' for ' + escapeHtml(subtitlesResult.Title) + ' (' + escapeHtml(subtitlesResult.Year) + ')</div>';
+
+                var languages = [];
+                subtitles.forEach(function (subtitle) {
+                    if (languages.indexOf(subtitle.Language) === -1) {
+                        languages.push(subtitle.Language);
+                    }
+                });
+
+                var select = document.querySelector('#YtsSubtitleLanguageFilter');
+                select.innerHTML = '<option value="">All languages</option>' + languages.map(function (language) {
+                    return '<option value="' + escapeHtml(language) + '">' + escapeHtml(language) + '</option>';
+                }).join('');
+                select.onchange = function () {
+                    renderSubtitleRows(select.value);
+                };
+                controls.style.display = 'flex';
+
+                renderSubtitleRows('');
+            }
+
+            function renderSubtitleRows(language) {
+                var listContainer = document.querySelector('#YtsSubtitlesList');
+                var subtitles = (subtitlesResult && subtitlesResult.Subtitles) || [];
+
+                if (language) {
+                    subtitles = subtitles.filter(function (subtitle) {
+                        return subtitle.Language === language;
+                    });
+                }
+
+                if (subtitles.length === 0) {
+                    listContainer.innerHTML = '<p>No subtitles in that language.</p>';
+                    return;
+                }
+
+                var rows = subtitles.map(function (subtitle) {
+                    var rating = subtitle.Rating > 0
+                        ? '<span class="yts-subtitle-rating">&#9733; ' + escapeHtml(subtitle.Rating) + '</span>'
+                        : '<span class="text-muted">&mdash;</span>';
+
+                    return '<tr>' +
+                        '<td><span class="yts-language-badge">' + escapeHtml(subtitle.Language) + '</span></td>' +
+                        '<td><div class="yts-subtitle-release">' + escapeHtml(subtitle.Release) + '</div></td>' +
+                        '<td>' + rating + '</td>' +
+                        '<td><button is="emby-button" class="raised emby-button yts-install-subtitle-btn" ' +
+                        'data-path="' + escapeHtml(subtitle.Path) + '" ' +
+                        'data-language="' + escapeHtml(subtitle.Language) + '">' +
+                        '<span>Download</span></button></td>' +
+                        '</tr>';
+                }).join('');
+
+                listContainer.innerHTML = '<table class="detailTable"><thead><tr>' +
+                    '<th>Language</th><th>Release</th><th>Rating</th><th></th>' +
+                    '</tr></thead><tbody>' + rows + '</tbody></table>';
+
+                listContainer.querySelectorAll('.yts-install-subtitle-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        installSubtitle(btn, btn.getAttribute('data-path'), btn.getAttribute('data-language'));
+                    });
+                });
+            }
+
+            function installSubtitle(button, path, language) {
+                var originalHtml = button.innerHTML;
+                button.disabled = true;
+                button.innerHTML = '<span class="yts-loading-spinner"></span>';
+
+                ApiClient.ajax({
+                    url: ApiClient.getUrl('Plugins/YtsTorrents/Subtitles'),
+                    type: 'POST',
+                    data: JSON.stringify({
+                        MovieId: subtitlesMovieId,
+                        Path: path,
+                        Language: language
+                    }),
+                    contentType: 'application/json'
+                }).then(function () {
+                    button.innerHTML = '<span>Installed</span>';
+                    showToast(language + ' subtitle installed', 'success');
+                }).catch(function (err) {
+                    var errorMsg = err && err.statusText ? err.statusText : 'unknown error';
+                    button.disabled = false;
+                    button.innerHTML = originalHtml;
+                    showToast('Could not install subtitle: ' + errorMsg, 'error');
+                });
+            }
+
+            function closeSubtitlesModal() {
+                document.querySelector('#YtsSubtitlesModalBackdrop').style.display = 'none';
             }
 
             // qBittorrent's raw torrent states, mapped to short human-readable labels. Falls back to
@@ -591,7 +825,13 @@
 
             function onModalKeyDown(e) {
                 if (e.key === 'Escape') {
-                    closeSearchModal();
+                    // The subtitles dialog opens on top of the search dialog, so Escape closes the
+                    // top-most one first instead of dismissing both at once.
+                    if (document.querySelector('#YtsSubtitlesModalBackdrop').style.display === 'flex') {
+                        closeSubtitlesModal();
+                    } else {
+                        closeSearchModal();
+                    }
                 }
             }
 
@@ -600,6 +840,12 @@
             document.querySelector('#YtsSearchModalBackdrop').addEventListener('click', function (e) {
                 if (e.target === e.currentTarget) {
                     closeSearchModal();
+                }
+            });
+            document.querySelector('#CloseSubtitlesModalButton').addEventListener('click', closeSubtitlesModal);
+            document.querySelector('#YtsSubtitlesModalBackdrop').addEventListener('click', function (e) {
+                if (e.target === e.currentTarget) {
+                    closeSubtitlesModal();
                 }
             });
 
@@ -620,6 +866,7 @@
                 }
                 document.removeEventListener('keydown', onModalKeyDown);
                 closeSearchModal();
+                closeSubtitlesModal();
             });
 
             function performSearch() {

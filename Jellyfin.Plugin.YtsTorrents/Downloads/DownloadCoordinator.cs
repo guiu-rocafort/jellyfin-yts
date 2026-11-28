@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.YtsTorrents.Configuration;
 using Jellyfin.Plugin.YtsTorrents.QBittorrent;
+using Jellyfin.Plugin.YtsTorrents.Subtitles;
 using Jellyfin.Plugin.YtsTorrents.Yts;
 using MediaBrowser.Controller.Library;
 using Microsoft.Extensions.Logging;
@@ -185,7 +186,7 @@ public class DownloadCoordinator
         try
         {
             var target = MovieFolderNamer.BuildTargetDir(config.LibraryFolderPath, pending.MovieTitle, pending.Year);
-            ImportFiles(info.ContentPath, target, config.ImportMode);
+            ImportFiles(info.ContentPath, target, config.ImportMode, pending.MovieTitle, pending.Year);
             _libraryManager.QueueLibraryScan();
 
             if (config.DeleteFromQbAfterImport)
@@ -211,7 +212,7 @@ public class DownloadCoordinator
         _logger.LogError("Import failed for {Title} ({Year}): {Message}", pending.MovieTitle, pending.Year, message);
     }
 
-    private void ImportFiles(string contentPath, string targetDir, ImportMode mode)
+    private void ImportFiles(string contentPath, string targetDir, ImportMode mode, string movieTitle, int year)
     {
         Directory.CreateDirectory(targetDir);
 
@@ -233,6 +234,14 @@ public class DownloadCoordinator
         foreach (var src in videoFiles.Concat(subtitleFiles))
         {
             FileImporter.Place(src, Path.Combine(targetDir, Path.GetFileName(src)), mode, _logger);
+        }
+
+        // Subtitles downloaded before the movie existed were named after the movie folder; now that
+        // the release filename is known, retarget them so Jellyfin matches them to the video.
+        var renamedSubtitles = SubtitleInstaller.RenameForImportedVideo(targetDir, movieTitle, year);
+        if (renamedSubtitles > 0)
+        {
+            _logger.LogInformation("Renamed {Count} pre-installed subtitle file(s) to match the imported video.", renamedSubtitles);
         }
 
         _logger.LogInformation(

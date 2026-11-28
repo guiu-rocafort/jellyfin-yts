@@ -23,6 +23,17 @@ Open **YTS Torrents** from the dashboard sidebar (under *Plugins*).
 Releases you have already downloaded are marked **Downloaded** in the search results instead of
 showing a Download button.
 
+## Searching for subtitles
+
+Each movie in the search results has a **Subtitles** button. It lists the subtitles available on
+[YIFY Subtitles](https://yifysubtitles.ch) for that movie, sorted with English first and the
+highest-rated releases at the top. Use the **Language** filter to narrow the list.
+
+Click **Download** next to a subtitle to save it next to the movie in your library. The file is
+named so Jellyfin associates it automatically, e.g. `Sintel (2010)/Sintel.2010.1080p.BluRay.x264.YIFY.en.srt`.
+Movies are matched by their IMDb id from YTS; if a result has no IMDb id, the plugin falls back to
+a title/year search. A library scan is triggered after the subtitle is written.
+
 ## The Downloads list
 
 The Downloads list on the main page shows every download the plugin is tracking, newest first,
