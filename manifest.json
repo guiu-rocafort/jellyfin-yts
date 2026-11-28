@@ -2,12 +2,20 @@
   {
     "guid": "050cf8c8-72cc-49c4-8522-bf98c4b1b9aa",
     "name": "YTS Torrents",
-    "description": "Adds a dashboard page to search YTS for movies, send a chosen torrent release to an external qBittorrent instance, and automatically import the finished file into a Jellyfin library folder once the download completes, triggering a library scan.",
+    "description": "Adds a dashboard page to search YTS for movies, send a chosen torrent release to an external qBittorrent instance, and automatically import the finished file into a Jellyfin library folder once the download completes, triggering a library scan. Also searches YIFY Subtitles and installs the chosen subtitle next to the movie.",
     "overview": "Search YTS and download movies straight into your Jellyfin library via qBittorrent.",
     "owner": "guiu-rocafort",
     "category": "MoviesAndShows",
     "imageUrl": "https://raw.githubusercontent.com/guiu-rocafort/jellyfin-yts/v0.1.1.0/Jellyfin.Plugin.YtsTorrents/thumb.png",
     "versions": [
+      {
+        "version": "0.3.0.0",
+        "changelog": "Add subtitle search: every YTS search result now has a Subtitles button that lists YIFY Subtitles by language and downloads the chosen subtitle next to the movie in your library. Add a configurable YIFY Subtitles base URL, and rename subtitles installed before the movie is imported so Jellyfin picks them up.",
+        "targetAbi": "12.1.0.0",
+        "sourceUrl": "https://github.com/guiu-rocafort/jellyfin-yts/releases/download/v0.3.0.0/YtsTorrents_0.3.0.0.zip",
+        "checksum": "bd33c0bf2e1aecffcabd315e117cd93f",
+        "timestamp": "2026-11-28T22:03:55Z"
+      },
       {
         "version": "0.2.1.0",
         "changelog": "Fix downloads stuck in \"Importing\" when Jellyfin restarts mid-import: interrupted imports are now retried, and files are written as .partial and renamed into place so a half-copied movie never appears in the library. Already imported movies are no longer marked Failed when qBittorrent is temporarily unreachable. Add help links to the user manual on the settings and search pages. Includes the 0.2.0.0 search redesign: download confirmation, result counts, RECOMMENDED quality badges, seed health, sorting by quality and seeds, and toast notifications.",
