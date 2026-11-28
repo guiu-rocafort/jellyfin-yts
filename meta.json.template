@@ -1,7 +1,7 @@
 {
   "category": "MoviesAndShows",
-  "changelog": "Fix downloads stuck in \"Importing\" when Jellyfin restarts mid-import: interrupted imports are now retried, and files are written as .partial and renamed into place so a half-copied movie never appears in the library. Already imported movies are no longer marked Failed when qBittorrent is temporarily unreachable. Add help links to the user manual on the settings and search pages. Includes the 0.2.0.0 search redesign: download confirmation, result counts, RECOMMENDED quality badges, seed health, sorting by quality and seeds, and toast notifications.",
-  "description": "Adds a dashboard page to search YTS for movies, send a chosen torrent release to an external qBittorrent instance, and automatically import the finished file into a Jellyfin library folder once the download completes, triggering a library scan.",
+  "changelog": "Add subtitle search: every YTS search result now has a Subtitles button that lists YIFY Subtitles by language and downloads the chosen subtitle next to the movie in your library. Add a configurable YIFY Subtitles base URL, and rename subtitles installed before the movie is imported so Jellyfin picks them up.",
+  "description": "Adds a dashboard page to search YTS for movies, send a chosen torrent release to an external qBittorrent instance, and automatically import the finished file into a Jellyfin library folder once the download completes, triggering a library scan. Also searches YIFY Subtitles and installs the chosen subtitle next to the movie.",
   "guid": "050cf8c8-72cc-49c4-8522-bf98c4b1b9aa",
   "imagePath": "thumb.png",
   "name": "YTS Torrents",
@@ -9,5 +9,5 @@
   "owner": "guiu-rocafort",
   "targetAbi": "12.1.0.0",
   "timestamp": "REPLACED_BY_publish.sh",
-  "version": "0.2.1.0"
+  "version": "0.3.0.0"
 }
