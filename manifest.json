@@ -2,12 +2,20 @@
   {
     "guid": "050cf8c8-72cc-49c4-8522-bf98c4b1b9aa",
     "name": "YTS Torrents",
-    "description": "Adds a dashboard page to search YTS for movies, send a chosen torrent release to an external qBittorrent instance, and automatically import the finished file into a Jellyfin library folder once the download completes, triggering a library scan. Also searches YIFY Subtitles and installs the chosen subtitle next to the movie.",
+    "description": "Adds a dashboard page to search YTS for movies, send a chosen torrent release to an external qBittorrent instance, and automatically import the finished file into a Jellyfin library folder once the download completes, triggering a library scan. Searches and installs subtitles through Jellyfin's subtitle providers.",
     "overview": "Search YTS and download movies straight into your Jellyfin library via qBittorrent.",
     "owner": "guiu-rocafort",
     "category": "MoviesAndShows",
     "imageUrl": "https://raw.githubusercontent.com/guiu-rocafort/jellyfin-yts/v0.1.1.0/Jellyfin.Plugin.YtsTorrents/thumb.png",
     "versions": [
+      {
+        "version": "0.3.1.0",
+        "changelog": "Fix subtitle downloads by using Jellyfin's configured subtitle providers instead of scraping YIFY, whose download links are blocked by a Cloudflare challenge. The Subtitles dialog now lets you pick a language, searches providers such as OpenSubtitles, and installs the result next to the movie. Add clearer error messages and update the default YTS API URL to https://yts.pw/api/v2 with an automatic mirror fallback.",
+        "targetAbi": "12.1.0.0",
+        "sourceUrl": "https://github.com/guiu-rocafort/jellyfin-yts/releases/download/v0.3.1.0/YtsTorrents_0.3.1.0.zip",
+        "checksum": "edbe3b90d1e5d75b32d0ebbaafbb3896",
+        "timestamp": "2026-11-29T20:38:55Z"
+      },
       {
         "version": "0.3.0.0",
         "changelog": "Add subtitle search: every YTS search result now has a Subtitles button that lists YIFY Subtitles by language and downloads the chosen subtitle next to the movie in your library. Add a configurable YIFY Subtitles base URL, and rename subtitles installed before the movie is imported so Jellyfin picks them up.",
