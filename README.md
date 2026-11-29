@@ -1,6 +1,6 @@
 # YTS Torrents — Jellyfin Plugin
 
-Search [YTS](https://yts.gg) for movies from inside Jellyfin's dashboard, send a chosen torrent
+Search [YTS](https://yts.pw) for movies from inside Jellyfin's dashboard, send a chosen torrent
 release to your own [qBittorrent](https://www.qbittorrent.org/) instance, and have the finished
 movie imported into your Jellyfin library automatically. No embedded torrent engine: qBittorrent
 does the downloading, this plugin orchestrates search → download → import.
@@ -12,7 +12,7 @@ Requires Jellyfin **12.1** and a qBittorrent instance with the WebUI enabled.
 ## Features
 
 - Search YTS by title from a dashboard page and start a download with one click.
-- Search YIFY Subtitles for any search result and install a subtitle next to the movie in your library.
+- Search subtitles through your Jellyfin subtitle providers and install the chosen one next to the movie.
 - Torrents go to qBittorrent under a dedicated category, so they never mix with your other torrents.
 - Finished downloads are hardlinked (or copied/moved) into your library as `Title (Year)/`,
   subtitles included, and a library scan is triggered — no manual file moving.

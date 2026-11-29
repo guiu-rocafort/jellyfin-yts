@@ -31,7 +31,7 @@ public static class SubtitleInstaller
             throw new InvalidOperationException("Set the destination library folder in the plugin settings before downloading subtitles.");
         }
 
-        if (!SubtitleArchive.Supports(extension))
+        if (!SubtitleFormats.Supports(extension))
         {
             throw new InvalidOperationException("The downloaded subtitle format is not supported.");
         }
@@ -72,7 +72,7 @@ public static class SubtitleInstaller
         {
             var name = Path.GetFileName(path);
             if (!name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
-                || !SubtitleArchive.Supports(Path.GetExtension(name)))
+                || !SubtitleFormats.Supports(Path.GetExtension(name)))
             {
                 continue;
             }

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.IO.Compression;
 using System.Text;
 using Jellyfin.Plugin.YtsTorrents.Subtitles;
 
@@ -8,32 +7,14 @@ namespace Jellyfin.Plugin.YtsTorrents.Tests;
 
 public class SubtitleInstallerTests
 {
-    [Fact]
-    public void Extract_PrefersSrtAndReadsContent()
+    [Theory]
+    [InlineData(".srt", true)]
+    [InlineData(".ass", true)]
+    [InlineData(".vtt", true)]
+    [InlineData(".txt", false)]
+    public void SubtitleFormats_SupportsKnownExtensions(string extension, bool expected)
     {
-        using var stream = new MemoryStream();
-        using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
-        {
-            WriteEntry(archive, "readme.txt", "not a subtitle");
-            WriteEntry(archive, "Movie.2020.1080p.srt", "1\n00:00:00,000 --> 00:00:01,000\nHello\n");
-        }
-
-        var file = SubtitleArchive.Extract(stream.ToArray());
-
-        Assert.Equal(".srt", file.Extension);
-        Assert.Contains("Hello", Encoding.UTF8.GetString(file.Content));
-    }
-
-    [Fact]
-    public void Extract_WithoutSubtitleEntry_Throws()
-    {
-        using var stream = new MemoryStream();
-        using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
-        {
-            WriteEntry(archive, "readme.txt", "not a subtitle");
-        }
-
-        Assert.Throws<InvalidOperationException>(() => SubtitleArchive.Extract(stream.ToArray()));
+        Assert.Equal(expected, SubtitleFormats.Supports(extension));
     }
 
     [Fact]
@@ -99,13 +80,5 @@ public class SubtitleInstallerTests
             "English",
             ".srt",
             Array.Empty<byte>()));
-    }
-
-    private static void WriteEntry(ZipArchive archive, string name, string content)
-    {
-        var entry = archive.CreateEntry(name);
-        using var entryStream = entry.Open();
-        using var writer = new StreamWriter(entryStream, Encoding.UTF8);
-        writer.Write(content);
     }
 }

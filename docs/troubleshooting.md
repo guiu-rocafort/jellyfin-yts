@@ -17,16 +17,18 @@ Most problems leave a message in the Jellyfin log. Open **Dashboard → Logs**, 
 
 ## Search shows an error or no results
 
-- The YTS API may be down or blocked on your network. In Settings, change *YTS API base URL* to the
-  mirror `https://movies-api.accel.li/api/v2` and try again.
+- The YTS API may be down or blocked on your network. The default is now `https://yts.pw/api/v2`;
+  the plugin automatically retries the `https://movies-api.accel.li/api/v2` mirror. If you still
+  have an older URL configured, update *YTS API base URL* in Settings.
 - Try a shorter or different spelling of the title.
 
 ## Subtitle search fails or finds nothing
 
-- **"Could not reach YIFY Subtitles" / HTTP errors.** The site may be down or blocked on your
-  network. Change *YIFY Subtitles base URL* in Settings to a working mirror.
-- **"No subtitles found for this movie".** YIFY Subtitles has no entry for that IMDb id. Try a
-  different YTS result, or search for the subtitle manually.
+- **"No Jellyfin subtitle provider is configured for movies".** Install and configure a subtitle
+  provider that supports movies (for example the OpenSubtitles plugin) under
+  **Dashboard → Plugins**, then restart Jellyfin if the plugin asks you to.
+- **"No <language> subtitles found".** The configured provider has no match for that language.
+  Try another language, or check the provider's account/API limits.
 - **Subtitle download says "Set the destination library folder…".** Configure the library folder
   in Settings first; subtitles are written next to the movie in that folder.
 - **The subtitle file is not picked up.** Check that the movie has been imported so the folder

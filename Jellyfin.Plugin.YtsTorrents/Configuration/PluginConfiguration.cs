@@ -11,9 +11,7 @@ public enum ImportMode
 
 public class PluginConfiguration : BasePluginConfiguration
 {
-    public string YtsBaseUrl { get; set; } = "https://yts.gg/api/v2";
-
-    public string YifySubtitlesBaseUrl { get; set; } = "https://yifysubtitles.ch";
+    public string YtsBaseUrl { get; set; } = "https://yts.pw/api/v2";
 
     public string QbUrl { get; set; } = "http://qbittorrent:8080";
 

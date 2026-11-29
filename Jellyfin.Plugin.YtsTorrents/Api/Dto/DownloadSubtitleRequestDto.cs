@@ -4,7 +4,7 @@ public class DownloadSubtitleRequestDto
 {
     public long MovieId { get; set; }
 
-    public string Path { get; set; } = string.Empty;
+    public string SubtitleId { get; set; } = string.Empty;
 
     public string Language { get; set; } = string.Empty;
 }

@@ -29,15 +29,7 @@
                         <h3>YTS</h3>
                         <div class="inputContainer">
                             <input is="emby-input" type="text" id="YtsBaseUrl" label="YTS API base URL" />
-                            <div class="fieldDescription">Default: https://yts.gg/api/v2 (fallback mirror: https://movies-api.accel.li/api/v2)</div>
-                        </div>
-                    </div>
-
-                    <div class="verticalSection">
-                        <h3>Subtitles</h3>
-                        <div class="inputContainer">
-                            <input is="emby-input" type="text" id="YifySubtitlesBaseUrl" label="YIFY Subtitles base URL" />
-                            <div class="fieldDescription">Default: https://yifysubtitles.ch. Used when you click <em>Subtitles</em> on a search result.</div>
+                            <div class="fieldDescription">Default: https://yts.pw/api/v2 (automatic fallback: https://movies-api.accel.li/api/v2)</div>
                         </div>
                     </div>
 
@@ -130,7 +122,6 @@
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                         document.querySelector('#YtsBaseUrl').value = config.YtsBaseUrl || '';
-                        document.querySelector('#YifySubtitlesBaseUrl').value = config.YifySubtitlesBaseUrl || '';
                         document.querySelector('#QbUrl').value = config.QbUrl || '';
                         document.querySelector('#QbUsername').value = config.QbUsername || '';
                         document.querySelector('#QbPassword').value = config.QbPassword || '';
@@ -182,7 +173,6 @@
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                         config.YtsBaseUrl = document.querySelector('#YtsBaseUrl').value;
-                        config.YifySubtitlesBaseUrl = document.querySelector('#YifySubtitlesBaseUrl').value;
                         config.QbUrl = document.querySelector('#QbUrl').value;
                         config.QbUsername = document.querySelector('#QbUsername').value;
                         config.QbPassword = document.querySelector('#QbPassword').value;

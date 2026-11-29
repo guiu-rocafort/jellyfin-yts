@@ -65,9 +65,13 @@ public class YtsTorrentsController : ControllerBase
 
     [HttpGet("Subtitles")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status502BadGateway)]
-    public async Task<ActionResult<SubtitleSearchResultDto>> SearchSubtitles([FromQuery] long movieId, CancellationToken cancellationToken)
+    public async Task<ActionResult<SubtitleSearchResultDto>> SearchSubtitles(
+        [FromQuery] long movieId,
+        [FromQuery] string? language,
+        CancellationToken cancellationToken)
     {
         YtsMovie? movie;
         try
@@ -87,26 +91,27 @@ public class YtsTorrentsController : ControllerBase
 
         try
         {
-            var subtitles = await _subtitleService.SearchAsync(movie, cancellationToken).ConfigureAwait(false);
+            var subtitles = await _subtitleService.SearchAsync(movie, language, cancellationToken).ConfigureAwait(false);
             var dtos = subtitles
                 .Select(s => new SubtitleDto(
-                    s.PagePath,
-                    s.Language,
-                    SubtitleLanguage.GetIsoCode(s.Language),
+                    s.Id,
+                    s.ProviderName,
+                    s.LanguageCode,
+                    s.Name,
+                    s.Format,
                     s.Rating,
-                    s.Release))
-                .OrderBy(s => string.Equals(s.Language, "English", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
-                .ThenBy(s => s.Language, StringComparer.OrdinalIgnoreCase)
-                .ThenByDescending(s => s.Rating)
-                .ThenBy(s => s.Release, StringComparer.OrdinalIgnoreCase)
+                    s.DownloadCount,
+                    s.HearingImpaired,
+                    s.Forced))
                 .ToArray();
 
-            return Ok(new SubtitleSearchResultDto(movie.Id, movie.Title, movie.Year, movie.ImdbCode, dtos));
+            var languageCode = string.IsNullOrWhiteSpace(language) ? "en" : language.Trim();
+            return Ok(new SubtitleSearchResultDto(movie.Id, movie.Title, movie.Year, movie.ImdbCode, languageCode, dtos));
         }
-        catch (YifyUnavailableException ex)
+        catch (InvalidOperationException ex)
         {
-            _logger.LogWarning(ex, "YIFY Subtitles search failed for '{Title}' ({Year})", movie.Title, movie.Year);
-            return StatusCode(StatusCodes.Status502BadGateway, ex.Message);
+            _logger.LogWarning(ex, "Subtitle search is not available for movie {MovieId}", movieId);
+            return BadRequest(ex.Message);
         }
     }
 
@@ -117,9 +122,9 @@ public class YtsTorrentsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status502BadGateway)]
     public async Task<ActionResult> DownloadSubtitle([FromBody] DownloadSubtitleRequestDto request, CancellationToken cancellationToken)
     {
-        if (!IsSafeSubtitlePagePath(request.Path))
+        if (string.IsNullOrWhiteSpace(request.SubtitleId))
         {
-            return BadRequest("Not a valid subtitle path.");
+            return BadRequest("A subtitle id is required.");
         }
 
         YtsMovie? movie;
@@ -140,18 +145,18 @@ public class YtsTorrentsController : ControllerBase
 
         try
         {
-            await _subtitleService.InstallAsync(movie, request.Path, request.Language, cancellationToken).ConfigureAwait(false);
+            await _subtitleService.InstallAsync(movie, request.SubtitleId, request.Language, cancellationToken).ConfigureAwait(false);
             return NoContent();
-        }
-        catch (YifyUnavailableException ex)
-        {
-            _logger.LogWarning(ex, "YIFY Subtitles download failed for '{Title}' ({Year})", movie.Title, movie.Year);
-            return StatusCode(StatusCodes.Status502BadGateway, ex.Message);
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
         {
             _logger.LogWarning(ex, "Subtitle install failed for '{Title}' ({Year})", movie.Title, movie.Year);
             return BadRequest(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Subtitle download failed for '{Title}' ({Year})", movie.Title, movie.Year);
+            return StatusCode(StatusCodes.Status502BadGateway, ex.Message);
         }
     }
 
@@ -218,13 +223,6 @@ public class YtsTorrentsController : ControllerBase
             .ToArray();
         return Ok(dtos);
     }
-
-    private static bool IsSafeSubtitlePagePath(string path) =>
-        !string.IsNullOrWhiteSpace(path)
-        && path.StartsWith("/subtitles/", StringComparison.Ordinal)
-        && !path.StartsWith("//", StringComparison.Ordinal)
-        && !path.Contains("..", StringComparison.Ordinal)
-        && !path.Contains("://", StringComparison.Ordinal);
 
     private static SearchResultDto ToDto(YtsMovie movie, DownloadCoordinator coordinator)
     {

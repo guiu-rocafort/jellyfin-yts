@@ -49,13 +49,14 @@ Jellyfin movies library.
 
 | Setting | Default | Description |
 |---|---|---|
-| YTS API base URL | `https://yts.gg/api/v2` | YTS API endpoint. If the default is unreachable, try the mirror `https://movies-api.accel.li/api/v2`. |
+| YTS API base URL | `https://yts.pw/api/v2` | YTS API endpoint. The plugin automatically retries the `https://movies-api.accel.li/api/v2` mirror if the configured URL is unreachable. |
 
 ### Subtitles
 
-| Setting | Default | Description |
-|---|---|---|
-| YIFY Subtitles base URL | `https://yifysubtitles.ch` | Site used by the **Subtitles** button on a search result. Change it if the default mirror is blocked on your network. |
+Subtitle search uses the providers configured in Jellyfin (**Dashboard → Plugins**). Install and
+configure at least one subtitle provider that supports movies, for example the OpenSubtitles
+plugin, before using the **Subtitles** button on a search result. There is no separate subtitle
+setting in this plugin.
 
 ### qBittorrent
 

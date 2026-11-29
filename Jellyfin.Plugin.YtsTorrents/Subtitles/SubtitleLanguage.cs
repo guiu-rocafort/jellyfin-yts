@@ -5,9 +5,9 @@ using System.Text;
 namespace Jellyfin.Plugin.YtsTorrents.Subtitles;
 
 /// <summary>
-/// Maps the free-form language names shown by YIFY Subtitles to the ISO 639 codes Jellyfin expects
-/// in external subtitle filenames (<c>Movie (Year).en.srt</c>). Unknown names fall back to a
-/// filesystem-safe slug so a subtitle is still written rather than being dropped.
+/// Maps the free-form language values returned by subtitle providers to the ISO 639 codes Jellyfin
+/// expects in external subtitle filenames (<c>Movie (Year).en.srt</c>). Unknown names fall back to
+/// a filesystem-safe slug so a subtitle is still written rather than being dropped.
 /// </summary>
 public static class SubtitleLanguage
 {

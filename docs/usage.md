@@ -25,14 +25,17 @@ showing a Download button.
 
 ## Searching for subtitles
 
-Each movie in the search results has a **Subtitles** button. It lists the subtitles available on
-[YIFY Subtitles](https://yifysubtitles.ch) for that movie, sorted with English first and the
-highest-rated releases at the top. Use the **Language** filter to narrow the list.
+Each movie in the search results has a **Subtitles** button. Pick a language, and the plugin
+searches that language using the subtitle providers already configured in Jellyfin (for example the
+OpenSubtitles plugin). Movies are looked up by their IMDb id from YTS, with title/year fallback.
 
-Click **Download** next to a subtitle to save it next to the movie in your library. The file is
-named so Jellyfin associates it automatically, e.g. `Sintel (2010)/Sintel.2010.1080p.BluRay.x264.YIFY.en.srt`.
-Movies are matched by their IMDb id from YTS; if a result has no IMDb id, the plugin falls back to
-a title/year search. A library scan is triggered after the subtitle is written.
+Click **Download** next to a result to save it next to the movie in your library. The file is named
+so Jellyfin associates it automatically, e.g.
+`Sintel (2010)/Sintel.2010.1080p.BluRay.x264.YIFY.en.srt`. A library scan is triggered after the
+subtitle is written.
+
+If no providers are configured, the dialog tells you so; install and configure one under
+**Dashboard → Plugins** first.
 
 ## The Downloads list
 
